@@ -1,0 +1,104 @@
+body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f3e8ff; /* Fundo roxo claro */
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; /* Centraliza verticalmente */
+    }
+
+    .card {
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        width: 380px; /* Largura ajustada para tela de login */
+        max-width: 95%; 
+        box-shadow: 0 0 15px #b47bff; /* Sombra roxa */
+        text-align: center;
+    }
+
+    /* Estilos de título/texto - mantidos do original */
+    h2 {
+        color: #7a2cc5; /* Roxo principal */
+        margin: 10px 0 30px 0;
+        font-size: 1.8em;
+    }
+
+    /* Estilos de form e inputs - mantidos do original */
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+        color: #5d289c; /* Roxo escuro */
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #d4b5ff;
+        box-sizing: border-box;
+    }
+
+    /* Estilos do Botão - mantidos do original */
+    button {
+        background: #8b32d1;
+        color: white; 
+        border: none;
+        padding: 12px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 20px;
+        font-size: 1.1em;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #6a22a6;
+    }
+
+    /* Estilos para links de opções */
+    .opcoes {
+        margin-top: 15px;
+        font-size: 0.9em;
+    }
+
+    .opcoes a {
+        color: #7a2cc5; /* Roxo principal */
+        text-decoration: none;
+        font-weight: bold;
+        margin: 0 10px;
+        transition: color 0.3s;
+    }
+
+    .opcoes a:hover {
+        color: #5d289c;
+        text-decoration: underline;
+    }
+
+    /* Estilo para a logo (Ícone + Título) - Usa SVG embutido para modernidade */
+    .logo-area {
+        margin-bottom: 30px;
+    }
+    
+    .logo-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 10px auto;
+        /* SVG embutido de uma Gota com uma Engrenagem, usando as cores do tema */
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><path id="gearPath" d="M50 85A35 35 0 0 1 50 15A35 35 0 0 1 50 85Z" /><path id="dropPath" d="M50 15 C 65 30, 80 50, 50 85 C 20 50, 35 30, 50 15 Z" /></defs><use href="#dropPath" fill="none" stroke="%237a2cc5" stroke-width="5" /><circle cx="50" cy="50" r="10" fill="%237a2cc5" /><g stroke="%237a2cc5" stroke-width="3" fill="none"><path d="M50 85 L50 95 M50 5 L50 15 M85 50 L95 50 M15 50 L5 50 M75 75 L82 82 M18 18 L25 25 M75 25 L82 18 M18 82 L25 75" /></g></svg>');
+        background-repeat: no-repeat;
+        background-size: contain;
+    }
+    .logo-text {
+        color: #7a2cc5;
+        font-size: 1.5em;
+        font-weight: bold;
+    }

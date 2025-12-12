@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wash Tech - Pedido</title>
+<link rel="stylesheet" href="style/pedido.css">
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Wash Tech</h2>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Cliente:</label>
+            <input type="text" id="cliente-nome" placeholder="Nome do cliente">
+        </div>
+        <div class="form-group">
+            <label>Telefone</label>
+            <input type="tel" id="cliente-tel" placeholder="(DD) XXXXX-XXXX"> 
+        </div>
+    </div>
+    
+    <hr style="border-color: #d4b5ff;">
+
+    <h3>Adicionar Serviço</h3>
+    <div id="adicionar-peca-area">
+        <div class="form-group">
+            <label>Tipo da Peça:</label>
+            <select id="tipo">
+                <option value="">Selecione...</option>
+                </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Serviço:</label>
+            <select id="servico">
+                <option value="">Selecione...</option>
+                </select>
+        </div>
+        
+        <div class="form-group" id="quantidade-group">
+            <label>Qtd:</label>
+            <input type="number" id="quantidade" min="1" value="1">
+        </div>
+
+        <button onclick="adicionarPeca()">Adicionar Serviço</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Peça</th>
+                <th>Serviço</th>
+                <th>Qtd</th>
+                <th>Valor</th>
+                <th>Ação</th> 
+            </tr>
+        </thead>
+        <tbody id="tbody">
+            </tbody>
+    </table>
+
+    <div class="total-area">
+        <div class="form-group">
+            <label>Desconto Automático:</label>
+            <div id="desconto-info" class="desconto-info">Adicione 3 ou mais peças para um desconto!</div>
+        </div>
+        <div class="form-group">
+            <label>Total a Pagar:</label>
+            <input id="total" disabled value="R$ 0.00">
+        </div>
+    </div>
+
+    <button id="registrar-pedido-btn" onclick="registrarPedido()">Registrar Pedido</button>
+    
+    <div id="mensagem-pedido"></div>
+
+</div>
+
+<script>
+let tabela = [];
+
+// Tabela de Preços por Peça e Serviço (Em Reais)
+const precos = {
+    "Camisa": {
+        "Lavar": 12.00,
+        "Secar": 10.00,
+        "Passar": 15.00,
+        "Pacote Completo": 32.00
+    },
+    "Calça": {
+        "Lavar": 15.00,
+        "Secar": 12.00,
+        "Passar": 18.00,
+        "Pacote Completo": 40.00
+    },
+    "Toalha": {
+        "Lavar": 10.00,
+        "Secar": 8.00,
+        "Passar": 10.00,
+        "Pacote Completo": 25.00
+    },
+    "Vestido": {
+        "Lavar": 25.00,
+        "Secar": 20.00,
+        "Passar": 30.00,
+        "Pacote Completo": 65.00
+    },
+    "Roupa Delicada": {
+        "Lavar": 30.00,
+        "Secar": 25.00,
+        "Passar": 35.00,
+        "Pacote Completo": 80.00
+    }
+};
+
+// FUNÇÃO AUXILIAR para exibir mensagens na tela (erro ou sucesso)
+function exibirMensagem(tipo, texto) {
+    let mensagemArea = document.getElementById("mensagem-pedido");
+    mensagemArea.style.display = "block";
+    mensagemArea.innerHTML = texto;
+    
+    // Remove classes anteriores
+    mensagemArea.classList.remove('sucesso', 'erro');
+
+    if (tipo === 'sucesso') {
+        mensagemArea.classList.add('sucesso');
+    } else if (tipo === 'erro') {
+        mensagemArea.classList.add('erro');
+    }
+}
+
+function adicionarPeca() {
+    let tipo = document.getElementById("tipo").value;
+    let servico = document.getElementById("servico").value;
+    let qtd = parseInt(document.getElementById("quantidade").value);
+
+    if (!tipo || !servico || qtd <= 0 || isNaN(qtd)) {
+        exibirMensagem('erro', '⚠️ Por favor, preencha o Tipo da Peça, o Serviço e a Quantidade!');
+        return;
+    }
+    
+    const precoUnitario = precos[tipo] && precos[tipo][servico];
+    
+    if (precoUnitario === undefined) {
+         exibirMensagem('erro', '⚠️ Combinação de peça e serviço inválida! Verifique se os selects foram preenchidos corretamente.');
+         return;
+    }
+    
+    let valor = precoUnitario * qtd;
+
+    tabela.push({ tipo, servico, qtd, valor });
+    
+    // Limpar campos de adição
+    document.getElementById("tipo").value = "";
+    document.getElementById("servico").value = "";
+    document.getElementById("quantidade").value = 1;
+
+    document.getElementById("mensagem-pedido").style.display = "none";
+
+    atualizarTabela();
+}
+
+// FUNÇÃO: Exclui uma peça da lista
+function excluirPeca(index) {
+    tabela.splice(index, 1);
+    document.getElementById("mensagem-pedido").style.display = "none";
+    atualizarTabela();
+}
+
+function atualizarTabela() {
+    let tbody = document.getElementById("tbody");
+    let subtotal = 0;
+    let totalPecas = 0; // Variável para acumular o total de peças
+
+    if (tabela.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color: #9c9c9c;">Nenhuma peça adicionada.</td></tr>';
+    } else {
+        tbody.innerHTML = "";
+        tabela.forEach((item, index) => { 
+            subtotal += item.valor;
+            totalPecas += item.qtd; // Acumula a quantidade de peças
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.tipo}</td>
+                    <td>${item.servico}</td>
+                    <td>${item.qtd}</td>
+                    <td>R$ ${item.valor.toFixed(2)}</td>
+                    <td><button class="btn-excluir" onclick="excluirPeca(${index})">X</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    // Lógica do Desconto Automático
+    let descontoPorcentagem = 0;
+    let mensagemDesconto = "Adicione 3 ou mais peças para um desconto!";
+
+    if (totalPecas >= 5) {
+        descontoPorcentagem = 20;
+        mensagemDesconto = `Desconto de ${descontoPorcentagem}% aplicado! (${totalPecas} peças)`;
+    } else if (totalPecas === 4) {
+        descontoPorcentagem = 15;
+        mensagemDesconto = `Desconto de ${descontoPorcentagem}% aplicado! (${totalPecas} peças)`;
+    } else if (totalPecas >= 3) {
+        descontoPorcentagem = 10;
+        mensagemDesconto = `Desconto de ${descontoPorcentagem}% aplicado! (${totalPecas} peças)`;
+    }
+    
+    let valorDesconto = (subtotal * descontoPorcentagem) / 100;
+    let totalFinal = subtotal - valorDesconto;
+    
+    document.getElementById("desconto-info").innerText = mensagemDesconto;
+    document.getElementById("total").value = "R$ " + totalFinal.toFixed(2);
+}
+
+// FUNÇÃO: Gera um código de pedido aleatório
+function gerarCodigoPedido() {
+    const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const num = '0123456789';
+    let codigo = '';
+
+    for (let i = 0; i < 3; i++) {
+        codigo += letras.charAt(Math.floor(Math.random() * letras.length));
+    }
+    codigo += '-';
+    for (let i = 0; i < 4; i++) {
+        codigo += num.charAt(Math.floor(Math.random() * num.length));
+    }
+    return codigo;
+}
+
+// FUNÇÃO: Lida com o registro do pedido
+function registrarPedido() {
+    let nomeCliente = document.getElementById("cliente-nome").value;
+    let telefone = document.getElementById("cliente-tel").value;
+    
+    document.getElementById("mensagem-pedido").style.display = "none";
+
+    // O telefone deve ter pelo menos 10 dígitos (DD + 8/9 dígitos)
+    if (nomeCliente.trim() === "" || telefone.replace(/\D/g, '').length < 10) {
+        exibirMensagem('erro', '⚠️ Por favor, preencha o Nome do Cliente e o Telefone (mínimo 10 dígitos).');
+        return;
+    }
+
+    if (tabela.length === 0) {
+        exibirMensagem('erro', '⚠️ Adicione pelo menos um item à lista de serviços para registrar o pedido.');
+        return;
+    }
+    
+    let codigo = gerarCodigoPedido();
+    let total = document.getElementById("total").value;
+
+    let mensagemSucesso = `
+        ✅ **Pedido gerado com sucesso!**
+        
+        **Código do Pedido:** ${codigo}
+        **Cliente:** ${nomeCliente}
+        **Telefone:** ${telefone}
+        **Total a Pagar:** ${total}
+    `;
+    
+    exibirMensagem('sucesso', mensagemSucesso);
+
+    // Opcional: Limpar formulário após o registro
+    // document.getElementById("cliente-nome").value = "";
+    // document.getElementById("cliente-tel").value = "";
+    // tabela = [];
+    // atualizarTabela();
+}
+
+// FUNÇÃO: Aplica a máscara (DD) XXXXX-XXXX e garante apenas números
+function formatarTelefone(input) {
+    let value = input.value.replace(/\D/g, ''); // Remove tudo que não é dígito
+
+    let formattedValue = '';
+    if (value.length > 0) {
+        formattedValue = '(' + value.substring(0, 2);
+    }
+    if (value.length > 2) {
+        formattedValue += ') ' + value.substring(2, 7);
+    }
+    if (value.length > 7) {
+        formattedValue += '-' + value.substring(7, 11);
+    }
+    
+    // Limita o tamanho máximo (11 dígitos, ex: (99) 99999-9999)
+    if (value.length > 11) {
+        input.value = formattedValue.substring(0, 15); // Limita a string formatada
+    } else {
+        input.value = formattedValue;
+    }
+}
+
+
+// Inicializa os selects e a tabela ao carregar a página
+document.addEventListener("DOMContentLoaded", () => {
+    const selectTipo = document.getElementById("tipo");
+    const selectServico = document.getElementById("servico");
+    const inputTelefone = document.getElementById("cliente-tel");
+
+    // Adiciona o listener para formatar e validar o telefone
+    inputTelefone.addEventListener('input', function(e) {
+        formatarTelefone(e.target);
+    });
+    
+    // Preencher Tipos de Peça
+    Object.keys(precos).forEach(tipo => {
+        selectTipo.innerHTML += `<option value="${tipo}">${tipo}</option>`;
+    });
+
+    // Preencher Serviços
+    const servicosDisponiveis = Object.keys(precos[Object.keys(precos)[0]]); 
+    servicosDisponiveis.forEach(servico => {
+        selectServico.innerHTML += `<option value="${servico}">${servico}</option>`;
+    });
+
+    // Inicializa a tabela
+    atualizarTabela();
+});
+</script>
+
+</body>
+</html>
